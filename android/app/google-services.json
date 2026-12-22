@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "569651664973",
+    "project_id": "pitchhammer-83e81",
+    "storage_bucket": "pitchhammer-83e81.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569651664973:android:f4c884fbe04bcfa60fa404",
+        "android_client_info": {
+          "package_name": "com.pitchhammer.pitchhammer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBuPwLlwdqQc6xfmh6DA9Fqk4UxsoVxWN8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

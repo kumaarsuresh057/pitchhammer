@@ -103,6 +103,10 @@ class AuctionEngine {
     final team = room.teamById(teamId);
     if (team == null) throw const AuctionException('Team not found.');
 
+    if (room.isOnline && placedByUid != room.hostUid && team.ownerUid != placedByUid) {
+      throw AuctionException('Only the claimed owner of ${team.name} (or the Host) can place bids for it.');
+    }
+
     final eligibility = room.evaluateBidEligibility(teamId);
     if (!eligibility.canBid) {
       throw AuctionException(eligibility.blockReason ?? 'This team cannot bid right now.');

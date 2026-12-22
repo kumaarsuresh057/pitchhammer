@@ -179,7 +179,14 @@ class AuctionController extends ChangeNotifier {
     }
   }
 
+  bool get isCurrentUserHost {
+    final room = _activeRoom;
+    if (room == null) return false;
+    return !room.isOnline || room.hostUid == activeBackend.currentUserId;
+  }
+
   void setViewMode(RoomViewMode mode) {
+    if (mode == RoomViewMode.auctioneer && !isCurrentUserHost) return;
     _viewMode = mode;
     notifyListeners();
   }

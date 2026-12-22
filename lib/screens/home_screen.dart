@@ -264,16 +264,34 @@ class HomeScreen extends StatelessWidget {
     final sold = room.soldPlayers.length;
     final total = room.players.length;
     final progress = total == 0 ? 0.0 : sold / total;
+    final uid = controller.activeBackend.currentUserId;
+    final isHost = !room.isOnline || room.hostUid == uid;
+    final claimedTeam = room.teams.where((t) => t.ownerUid == uid).firstOrNull;
 
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () async {
-          await controller.openRoom(room, mode: RoomViewMode.auctioneer);
-          if (context.mounted) {
+          if (isHost) {
+            await controller.openRoom(room, mode: RoomViewMode.auctioneer);
+            if (context.mounted) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const RoomShellScreen()),
+              );
+            }
+          } else if (claimedTeam != null) {
+            await controller.openRoom(room, mode: RoomViewMode.owner, teamId: claimedTeam.id);
+            if (context.mounted) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const RoomShellScreen()),
+              );
+            }
+          } else {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const RoomShellScreen()),
+              MaterialPageRoute(builder: (_) => const JoinRoomScreen()),
             );
           }
         },
@@ -309,11 +327,12 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  IconButton(
-                    tooltip: 'Delete room',
-                    icon: const Icon(Icons.delete_outline_rounded, size: 19, color: AppColors.textMuted),
-                    onPressed: () => _confirmDelete(context, controller, room),
-                  ),
+                  if (isHost)
+                    IconButton(
+                      tooltip: 'Delete room',
+                      icon: const Icon(Icons.delete_outline_rounded, size: 19, color: AppColors.textMuted),
+                      onPressed: () => _confirmDelete(context, controller, room),
+                    ),
                 ],
               ),
               const SizedBox(height: 6),

@@ -159,4 +159,30 @@ void main() {
     expect(restored.teams.length, room.teams.length);
     expect(restored.unsoldRound, 2);
   });
+
+  test('Online mode locks bidding to claimed team owner or host', () {
+    var room = _buildTestRoom().copyWith(isOnline: true, hostUid: 'host-uid');
+    room = AuctionEngine.claimTeam(room, teamId: 't1', ownerUid: 'owner-1', ownerName: 'Amit');
+    room = AuctionEngine.bringPlayerToBlock(room, 'p1');
+
+    // Another owner cannot bid for t1
+    expect(
+      () => AuctionEngine.placeBid(room, teamId: 't1', placedByUid: 'owner-2'),
+      throwsA(isA<AuctionException>()),
+    );
+
+    // Another owner cannot steal t1
+    expect(
+      () => AuctionEngine.claimTeam(room, teamId: 't1', ownerUid: 'owner-2', ownerName: 'Fake'),
+      throwsA(isA<AuctionException>()),
+    );
+
+    // Claimed owner can bid for t1
+    room = AuctionEngine.placeBid(room, teamId: 't1', placedByUid: 'owner-1');
+    expect(room.highestBid?.teamId, 't1');
+
+    // Host can bid on behalf of t2 (manual override)
+    room = AuctionEngine.placeBid(room, teamId: 't2', placedByUid: 'host-uid');
+    expect(room.highestBid?.teamId, 't2');
+  });
 }

@@ -217,15 +217,18 @@ class _JoinRoomScreenState extends State<JoinRoomScreen> {
                         label: Text(_joining ? 'Joining...' : 'Join as Team Owner'),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: _joinAsAuctioneer,
-                        icon: const Icon(Icons.gavel_rounded),
-                        label: const Text('Open as Auctioneer'),
+                    if (!room.isOnline ||
+                        room.hostUid == context.read<AuctionController>().activeBackend.currentUserId) ...[
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: _joinAsAuctioneer,
+                          icon: const Icon(Icons.gavel_rounded),
+                          label: const Text('Open as Auctioneer'),
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),

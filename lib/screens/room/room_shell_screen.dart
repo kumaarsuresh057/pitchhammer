@@ -102,34 +102,35 @@ class _RoomShellScreenState extends State<RoomShellScreen> {
             ],
           ),
           actions: [
-            // Switch Auctioneer / Team Owner view smoothly (super handy in Local Test Mode too!)
-            Padding(
-              padding: const EdgeInsets.only(right: 4),
-              child: ActionChip(
-                avatar: Icon(
-                  controller.viewMode == RoomViewMode.auctioneer
-                      ? Icons.gavel_rounded
-                      : Icons.pan_tool_alt_rounded,
-                  size: 15,
-                  color: controller.viewMode == RoomViewMode.auctioneer
-                      ? AppColors.gold
-                      : AppColors.primary,
+            // Switch Auctioneer / Team Owner view smoothly (hidden for non-hosts online)
+            if (controller.isCurrentUserHost)
+              Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: ActionChip(
+                  avatar: Icon(
+                    controller.viewMode == RoomViewMode.auctioneer
+                        ? Icons.gavel_rounded
+                        : Icons.pan_tool_alt_rounded,
+                    size: 15,
+                    color: controller.viewMode == RoomViewMode.auctioneer
+                        ? AppColors.gold
+                        : AppColors.primary,
+                  ),
+                  label: Text(
+                    controller.viewMode == RoomViewMode.auctioneer ? 'Host' : 'Owner',
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                  ),
+                  backgroundColor: AppColors.surfaceElevated,
+                  side: const BorderSide(color: AppColors.border),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () {
+                    final next = controller.viewMode == RoomViewMode.auctioneer
+                        ? RoomViewMode.owner
+                        : RoomViewMode.auctioneer;
+                    controller.setViewMode(next);
+                  },
                 ),
-                label: Text(
-                  controller.viewMode == RoomViewMode.auctioneer ? 'Host' : 'Owner',
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
-                ),
-                backgroundColor: AppColors.surfaceElevated,
-                side: const BorderSide(color: AppColors.border),
-                visualDensity: VisualDensity.compact,
-                onPressed: () {
-                  final next = controller.viewMode == RoomViewMode.auctioneer
-                      ? RoomViewMode.owner
-                      : RoomViewMode.auctioneer;
-                  controller.setViewMode(next);
-                },
               ),
-            ),
             PopupMenuButton<String>(
               color: AppColors.surface,
               onSelected: (value) async {
@@ -185,8 +186,8 @@ class _RoomShellScreenState extends State<RoomShellScreen> {
                   }
                 }
               },
-              itemBuilder: (_) => const [
-                PopupMenuItem(
+              itemBuilder: (_) => [
+                const PopupMenuItem(
                   value: 'excel',
                   child: ListTile(
                     dense: true,
@@ -195,7 +196,7 @@ class _RoomShellScreenState extends State<RoomShellScreen> {
                     title: Text('Export Excel (.xlsx)'),
                   ),
                 ),
-                PopupMenuItem(
+                const PopupMenuItem(
                   value: 'csv',
                   child: ListTile(
                     dense: true,
@@ -204,25 +205,27 @@ class _RoomShellScreenState extends State<RoomShellScreen> {
                     title: Text('Export CSV'),
                   ),
                 ),
-                PopupMenuItem(
-                  value: 'reauction',
-                  child: ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.replay_rounded, color: AppColors.gold),
-                    title: Text('Re-auction Unsold'),
+                if (controller.isCurrentUserHost) ...const [
+                  PopupMenuItem(
+                    value: 'reauction',
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.replay_rounded, color: AppColors.gold),
+                      title: Text('Re-auction Unsold'),
+                    ),
                   ),
-                ),
-                PopupMenuDivider(),
-                PopupMenuItem(
-                  value: 'reset',
-                  child: ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.restart_alt_rounded, color: AppColors.danger),
-                    title: Text('Reset Auction'),
+                  PopupMenuDivider(),
+                  PopupMenuItem(
+                    value: 'reset',
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.restart_alt_rounded, color: AppColors.danger),
+                      title: Text('Reset Auction'),
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ],
